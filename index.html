@@ -51,6 +51,8 @@ input:focus{outline:2px solid #2F6F6B;border-color:#2F6F6B}
 /* ===== 設定（本番に切り替えるとき、ここだけ書き換えます）===== */
 var CONFIG={
   API_URL:'https://script.google.com/macros/s/AKfycbyCj444zKtY7pHXMwhJugc46JXUTTAOzmQjRU-I9jE4TNUkMp_jjDtoEOaNrg0_Z8d4/exec',      // 予約の処理をする場所（Google Apps Script のURLに差し替えます）
+  PRICE_JIHI:'6,500',   // 自費施術の料金（メニュー画面に出ます）
+  CANCEL_FEE:'6,500',   // 当日キャンセル料（自費の方に出ます）
   LIFF_ID:'2013048595-Wvt7QiCT'           // LINEのLIFF ID（LINEの設定が終わったら入れます）
 };
 /* ============================================================ */
@@ -58,11 +60,12 @@ var S={me:null,people:[],today:'',max:'',tel:'',hokenLast:'',who:null,menu:'',da
        reg:{name:'',kana:''},cancelAsk:false,done:null};
 var ID={};
 function $(id){return document.getElementById(id);}
-function cancelNote(full,menu){
+function cancelNote(full,menu,key){
   var d=el('div','cnote');
-  d.appendChild(el('span','k','変更・キャンセルは、前日の20時までできます。'));
+  var same=(key&&key===S.today);
+  if(!same)d.appendChild(el('span','k','変更・キャンセルは、前日の20時までできます。'));
   var t='';
-  if(full){t=(menu==='保険')?'当日のキャンセル・無断欠席は、できるだけお控えください。':'当日のキャンセル・無断欠席は、キャンセル料（5,500円）をいただく場合があります。';}
+  if(full){t=(menu==='保険')?'当日のキャンセル・無断欠席は、できるだけお控えください。':'当日のキャンセル・無断欠席は、キャンセル料（'+CONFIG.CANCEL_FEE+'円）をいただく場合があります。';}
   t+='急な体調不良などは、LINEでご相談ください。';
   d.appendChild(el('p','',t));
   return d;
@@ -174,9 +177,9 @@ function scrMenu(a){
   backBtn(a,'home');
   stepLine(a,1,S.who.n+'さん　メニューを選んでください');
   var hokenOk=S.today<=S.hokenLast;
-  [['自費','自費施術','30分'],['保険','保険診療','約10分']].forEach(function(m){
+  [['自費','自費施術','30分','　¥'+CONFIG.PRICE_JIHI],['保険','保険診療','約10分','']].forEach(function(m){
     if(m[0]==='保険'&&!hokenOk)return;
-    var b=el('button','opt');b.appendChild(document.createTextNode(m[1]));b.appendChild(el('small','','所要時間：'+m[2]));
+    var b=el('button','opt');b.appendChild(document.createTextNode(m[1]));b.appendChild(el('small','','所要時間：'+m[2]+m[3]));
     b.onclick=function(){S.menu=m[0];S.day='';S.time='';S.days=null;go('day');loadDays();};a.appendChild(b);});
 }
 
@@ -240,7 +243,7 @@ function scrConfirm(a){
       if(!r.ok){S.err=r.msg;if(r.code==='taken'){S.slots=null;S.screen='time';render();loadSlots();return;}render();return;}
       S.done=r.booking;go('done');}).catch(fail);};
   a.appendChild(b);
-  a.appendChild(cancelNote(true,S.menu));
+  a.appendChild(cancelNote(true,S.menu,S.day));
 }
 
 function scrDone(a){
@@ -249,7 +252,7 @@ function scrDone(a){
   c.appendChild(el('div','big',S.who.n+' さん'));
   c.appendChild(el('div','big',S.done.text));
   c.appendChild(el('div','small','お待ちしております。'));
-  c.appendChild(cancelNote(true,S.done.menu));
+  c.appendChild(cancelNote(true,S.done.menu,S.done.key));
   a.appendChild(c);
   var b=el('button','btn','トップにもどる');b.onclick=function(){load();};a.appendChild(b);
 }

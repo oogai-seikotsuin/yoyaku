@@ -34,6 +34,9 @@ input:focus{outline:2px solid #2F6F6B;border-color:#2F6F6B}
 .opt.full,.opt.closed{background:#EDEDED;border-color:#EDEDED;color:#8A9694;font-weight:400}
 .blk{font-weight:700;margin:14px 0 8px;font-size:16px}
 .small{font-size:14px;color:#5F6F6C}
+.cnote{margin-top:14px;font-size:14px;line-height:1.8;color:#3F4F4C}
+.cnote .k{display:block;font-size:15px;font-weight:700;color:#1F3D3B;margin-bottom:6px}
+.cnote p{margin:0 0 8px}
 .back{background:none;border:0;color:#2F6F6B;font-size:16px;font-family:inherit;padding:8px 0;cursor:pointer;font-weight:700}
 .big{font-size:22px;font-weight:700;margin:4px 0}
 .chip{display:inline-block;background:#EAF4F1;border-radius:20px;padding:2px 12px;font-size:14px;font-weight:700;margin-bottom:6px}
@@ -55,6 +58,15 @@ var S={me:null,people:[],today:'',max:'',tel:'',hokenLast:'',who:null,menu:'',da
        reg:{name:'',kana:''},cancelAsk:false,done:null};
 var ID={};
 function $(id){return document.getElementById(id);}
+function cancelNote(full,menu){
+  var d=el('div','cnote');
+  d.appendChild(el('span','k','変更・キャンセルは、前日の20時までできます。'));
+  var t='';
+  if(full){t=(menu==='保険')?'当日のキャンセル・無断欠席は、できるだけお控えください。':'当日のキャンセル・無断欠席は、キャンセル料（5,500円）をいただく場合があります。';}
+  t+='急な体調不良などは、LINEでご相談ください。';
+  d.appendChild(el('p','',t));
+  return d;
+}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 function norm(s){s=String(s||'');try{s=s.normalize('NFKC');}catch(e){}return s.replace(/[\s　]+/g,'');}
 function jaDay(key){var p=key.split('-');var d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));return Number(p[1])+'月'+Number(p[2])+'日（'+'日月火水木金土'.charAt(d.getDay())+'）';}
@@ -145,7 +157,7 @@ function scrHome(a){
           y.onclick=function(){y.disabled=true;call({action:'cancel',id:p.booking.id}).then(function(r){S.cancelAsk=false;if(!r.ok){S.err=r.msg;render();return;}load().then(function(){S.err='';});}).catch(fail);};
           n.onclick=function(){S.cancelAsk=false;render();};r2.appendChild(y);r2.appendChild(n);c.appendChild(r2);}
       }else{
-        c.appendChild(el('div','why','変更・キャンセルは、前日の20時までです。お手数ですが、お電話でお願いします（'+S.tel+'）。'));
+        c.appendChild(el('div','why','変更・キャンセルは、前日の20時までです。やむを得ない場合は、LINEでご相談ください。'));
       }
     }else{
       c.appendChild(el('div','small','いまのご予約はありません。'));
@@ -155,7 +167,7 @@ function scrHome(a){
   });
   errBox(a);
   var add=el('button','btn sub','＋ ご家族を追加する');add.onclick=function(){go('register');};a.appendChild(add);
-  a.appendChild(el('div','small','変更・キャンセルは、前日の20時までできます。'));
+  a.appendChild(cancelNote(false));
 }
 
 function scrMenu(a){
@@ -228,7 +240,7 @@ function scrConfirm(a){
       if(!r.ok){S.err=r.msg;if(r.code==='taken'){S.slots=null;S.screen='time';render();loadSlots();return;}render();return;}
       S.done=r.booking;go('done');}).catch(fail);};
   a.appendChild(b);
-  a.appendChild(el('div','small','変更・キャンセルは、前日の20時までできます。'));
+  a.appendChild(cancelNote(true,S.menu));
 }
 
 function scrDone(a){
@@ -236,7 +248,8 @@ function scrDone(a){
   c.appendChild(el('div','chip',S.changeId?'変更しました':'予約しました'));
   c.appendChild(el('div','big',S.who.n+' さん'));
   c.appendChild(el('div','big',S.done.text));
-  c.appendChild(el('div','small','お待ちしております。変更・キャンセルは、前日の20時までできます。'));
+  c.appendChild(el('div','small','お待ちしております。'));
+  c.appendChild(cancelNote(true,S.done.menu));
   a.appendChild(c);
   var b=el('button','btn','トップにもどる');b.onclick=function(){load();};a.appendChild(b);
 }

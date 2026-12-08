@@ -43,11 +43,12 @@ input:focus{outline:2px solid #2F6F6B;border-color:#2F6F6B}
 <body>
 <header>おおがい整骨院　ご予約</header>
 <main id="app"><div class="card">読み込み中です…</div></main>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 /* ===== 設定（本番に切り替えるとき、ここだけ書き換えます）===== */
 var CONFIG={
   API_URL:'/api',      // 予約の処理をする場所（Google Apps Script のURLに差し替えます）
-  LIFF_ID:''           // LINEのLIFF ID（LINEの設定が終わったら入れます）
+  LIFF_ID:'2013048595-Wvt7QiCT'           // LINEのLIFF ID（LINEの設定が終わったら入れます）
 };
 /* ============================================================ */
 var S={me:null,people:[],today:'',max:'',tel:'',hokenLast:'',who:null,menu:'',day:'',time:'',changeId:'',days:null,slots:null,err:'',busy:false,

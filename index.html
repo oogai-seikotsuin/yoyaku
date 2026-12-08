@@ -53,11 +53,12 @@ var CONFIG={
   API_URL:'https://script.google.com/macros/s/AKfycbyCj444zKtY7pHXMwhJugc46JXUTTAOzmQjRU-I9jE4TNUkMp_jjDtoEOaNrg0_Z8d4/exec',      // 予約の処理をする場所（Google Apps Script のURLに差し替えます）
   PRICE_JIHI:'6,500',   // 自費施術の料金（メニュー画面に出ます）
   CANCEL_FEE:'6,500',   // 当日キャンセル料（自費の方に出ます）
-  LIFF_ID:'2013048595-Wvt7QiCT'           // LINEのLIFF ID（LINEの設定が終わったら入れます）
+  LIFF_ID:'2013048595-Wvt7QiCT',          // LINEのLIFF ID（LINEの設定が終わったら入れます）
+  OA_ADD_URL:'https://line.me/R/ti/p/@077ixudy'   // 院の公式LINE 友だち追加のURL
 };
 /* ============================================================ */
 var S={me:null,people:[],today:'',max:'',tel:'',hokenLast:'',who:null,menu:'',day:'',time:'',changeId:'',days:null,slots:null,err:'',busy:false,
-       reg:{name:'',kana:''},cancelAsk:false,done:null};
+       reg:{name:'',kana:''},cancelAsk:false,done:null,friend:null};
 var ID={};
 function $(id){return document.getElementById(id);}
 function cancelNote(full,menu,key){
@@ -85,7 +86,9 @@ function identity(){
   if(window.liff&&CONFIG.LIFF_ID){
     return liff.init({liffId:CONFIG.LIFF_ID}).then(function(){
       if(!liff.isLoggedIn()){liff.login();return new Promise(function(){});}
-      ID={idToken:liff.getIDToken()};});
+      ID={idToken:liff.getIDToken()};
+      try{return liff.getFriendship().then(function(f){S.friend=!!f.friendFlag;}).catch(function(){S.friend=null;});}catch(e){S.friend=null;}
+    });
   }
   return Promise.reject(new Error('LINEから開いてください。'));
 }
@@ -254,6 +257,13 @@ function scrDone(a){
   c.appendChild(el('div','small','お待ちしております。'));
   c.appendChild(cancelNote(true,S.done.menu,S.done.key));
   a.appendChild(c);
+  if(S.friend===false){
+    var n=el('div','msg ok');
+    n.appendChild(el('div','',"通知を受け取るには、院の公式LINEの友だち追加をお願いします。（ご予約の確認や、前日のお知らせが届きます）"));
+    var f=el('a','btn sub','友だち追加する');f.href=CONFIG.OA_ADD_URL;f.target='_blank';f.style.textDecoration='none';f.style.textAlign='center';f.style.lineHeight='36px';
+    n.appendChild(f);
+    a.appendChild(n);
+  }
   var b=el('button','btn','トップにもどる');b.onclick=function(){load();};a.appendChild(b);
 }
 
